@@ -10,15 +10,15 @@ There is no AI black box. Every number comes from measurable text rules, and the
 
 ## Features
 
-- Drag-and-drop resume PDF upload with format, size (5 MB) and empty/scanned-file validation
-- In-browser PDF text extraction (pdf.js) with page count, word count and a collapsible "View extracted text" panel
-- Skill detection from a dictionary of ~80 skills with alias spellings, expandable in a single file
-- Keyword extraction from the job description using stop-word removal + term frequency
-- Resume section detection: Contact, Summary, Skills, Education, Experience, Projects, Certifications, Languages
-- Weighted, documented match score with four component scores
-- Rule-based suggestions triggered only by measured gaps
-- Analysis history stored in the database, with view and delete
-- Staged loading feedback, friendly error messages, responsive layout
+* Drag-and-drop resume PDF upload with format, size (5 MB) and empty/scanned-file validation
+* In-browser PDF text extraction (pdf.js) with page count, word count and a collapsible "View extracted text" panel
+* Skill detection from a dictionary of ~80 skills with alias spellings, expandable in a single file
+* Keyword extraction from the job description using stop-word removal + term frequency
+* Resume section detection: Contact, Summary, Skills, Education, Experience, Projects, Certifications, Languages
+* Weighted, documented match score with four component scores
+* Rule-based suggestions triggered only by measured gaps
+* Analysis history stored in the database, with view and delete
+* Staged loading feedback, friendly error messages, responsive layout
 
 ## Tech Stack
 
@@ -27,30 +27,31 @@ There is no AI black box. Every number comes from measurable text rules, and the
 | UI | React 19, TanStack Router (file-based routes), Tailwind CSS v4 design tokens |
 | PDF parsing | pdf.js (`pdfjs-dist`), runs in the browser |
 | Analysis engine | Plain TypeScript modules (no external API) |
-| Data | Lovable Cloud (PostgreSQL) via `@supabase/supabase-js` |
+| Data | PostgreSQL via `@supabase/supabase-js` |
 | Server runtime | TanStack Start on Vite |
 
 ## Architecture
 
 ```text
 Browser
-  ├── /            Dashboard  (stats from saved analyses, scoring explanation)
-  ├── /analyze     Upload PDF + paste JD -> results dashboard
+  ├── /         Dashboard  (stats from saved analyses, scoring explanation)
+  ├── /analyze    Upload PDF + paste JD -> results dashboard
   ├── /history     Saved analyses (view / delete)
   └── /about       Method, formula, limitations
 
-src/lib/pdf.ts                 PDF validation + text extraction (pdf.js)
+src/lib/pdf.ts                      PDF validation + text extraction (pdf.js)
 src/lib/analyzer/
-  skills.ts                    Skill dictionary (edit this to add skills)
-  text.ts                      Normalization, tokenizer, stop words, stemmer
-  skill-extractor.ts           Skill detection + resume/JD comparison
-  keyword-analyzer.ts          Keyword frequency + job-title detection
-  sections.ts                  Resume section detection
-  scoring.ts                   Component scores + weighted overall score
-  suggestions.ts               Rule-based recommendations
-  index.ts                     analyzeResume() pipeline
-src/lib/analysis-store.ts      All database reads/writes (kept out of the UI)
-src/components/                Navigation and the results dashboard
+  skills.ts                         Skill dictionary (edit this to add skills)
+  text.ts                           Normalization, tokenizer, stop words, stemmer
+  skill-extractor.ts              Skill detection + resume/JD comparison
+  keyword-analyzer.ts              Keyword frequency + job-title detection
+  sections.ts                       Resume section detection
+  scoring.ts                        Component scores + weighted overall score
+  suggestions.ts                    Rule-based recommendations
+  index.ts                          analyzeResume() pipeline
+src/lib/analysis-store.ts         All database reads/writes (kept out of the UI)
+src/components/                    Navigation and the results dashboard
+
 ```
 
 ## How It Works
@@ -58,6 +59,7 @@ src/components/                Navigation and the results dashboard
 ```text
 PDF -> text extraction -> skill extraction -> job-description keyword analysis
     -> section detection -> weighted scoring -> recommendations -> saved history
+
 ```
 
 ### Scoring algorithm
@@ -67,12 +69,13 @@ Overall = 0.40 x Skills match
         + 0.25 x Keyword match
         + 0.20 x Experience / project relevance
         + 0.15 x Section completeness
+
 ```
 
-- **Skills match** — job skills detected in the resume ÷ job skills detected in the posting.
-- **Keyword match** — the 20 most frequent non-stop-words of the posting are checked against the resume; each keyword is weighted by how often the posting repeats it.
-- **Experience relevance** — vocabulary overlap between the Experience/Projects part of the resume and the job description, scaled by 2.8 and capped at 100 (≈35% overlap already counts as excellent).
-- **Section completeness** — standard sections present ÷ total, with required sections (Contact, Skills, Education, Projects) counting double.
+* **Skills match** — job skills detected in the resume ÷ job skills detected in the posting.
+* **Keyword match** — the 20 most frequent non-stop-words of the posting are checked against the resume; each keyword is weighted by how often the posting repeats it.
+* **Experience relevance** — vocabulary overlap between the Experience/Projects part of the resume and the job description, scaled by 2.8 and capped at 100 (≈35% overlap already counts as excellent).
+* **Section completeness** — standard sections present ÷ total, with required sections (Contact, Skills, Education, Projects) counting double.
 
 All four components are integers between 0 and 100; nothing is randomised.
 
@@ -85,6 +88,7 @@ Only the analysis summary is saved: filename, detected job title, the five score
 ```bash
 bun install    # or: npm install
 bun run dev    # or: npm run dev
+
 ```
 
 Open http://localhost:8080.
@@ -103,16 +107,16 @@ Open http://localhost:8080.
 
 ## Limitations
 
-- Scanned / image-only PDFs cannot be read (no OCR).
-- Skills outside the dictionary are not detected.
-- Keyword matching is word-level, so synonyms are missed.
-- The score is guidance, not a hiring decision.
+* Scanned / image-only PDFs cannot be read (no OCR).
+* Skills outside the dictionary are not detected.
+* Keyword matching is word-level, so synonyms are missed.
+* The score is guidance, not a hiring decision.
 
 ## Future improvements
 
-- Better NLP: TF-IDF weighting, bigram phrases, synonym lists
-- Optional accounts so history follows you across devices
-- Compare two resume versions side by side against the same job
-- Export the report as a PDF
-- OCR fallback for scanned resumes
-- Bulk mode: one resume against several job descriptions
+* Better NLP: TF-IDF weighting, bigram phrases, synonym lists
+* Optional accounts so history follows you across devices
+* Compare two resume versions side by side against the same job
+* Export the report as a PDF
+* OCR fallback for scanned resumes
+* Bulk mode: one resume against several job descriptions

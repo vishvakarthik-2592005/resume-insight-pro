@@ -97,8 +97,9 @@ function AnalyzePage() {
         await saveAnalysis({ result: analysis, filename: resume.file.name, pageCount: resume.pageCount });
         await queryClient.invalidateQueries({ queryKey: ["analyses"] });
         setSaveNote("Saved to your history.");
-      } catch {
-        setSaveNote("Results are ready, but saving to history failed. Your report below is still complete.");
+      } catch (saveErr) {
+        console.error("DETAILED SAVE ERROR:", saveErr);
+        setSaveNote(`Save failed: ${saveErr instanceof Error ? saveErr.message : String(saveErr)}`);
       }
     } catch {
       setStage(null);
@@ -291,7 +292,7 @@ function AnalyzePage() {
         <div className="mt-10">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="text-2xl font-semibold tracking-tight">Analysis results</h2>
-            {saveNote ? <span className="text-xs text-muted-foreground">{saveNote}</span> : null}
+            {saveNote ? <span className="text-xs font-semibold text-destructive">{saveNote}</span> : null}
           </div>
           <AnalysisResultView
             result={result}
