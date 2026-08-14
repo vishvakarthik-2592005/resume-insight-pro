@@ -1,6 +1,10 @@
 # Smart Resume Analyzer
 
+🚀 **Live Demo:** [https://resume-insight-pro-tpqv-6u83bz91x-vishva-karthik.vercel.app/](https://www.google.com/search?q=https://resume-insight-pro-tpqv-6u83bz91x-vishva-karthik.vercel.app/)
+
 Analyze a resume against a specific job description and find out exactly where it falls short — match score, missing skills, keyword gaps, missing sections and concrete fixes.
+
+---
 
 ## Overview
 
@@ -8,11 +12,13 @@ Freshers usually send the same resume to every company. Recruiters and screening
 
 There is no AI black box. Every number comes from measurable text rules, and the same resume + job description always produces the same score.
 
+---
+
 ## Features
 
-* Drag-and-drop resume PDF upload with format, size (5 MB) and empty/scanned-file validation
-* In-browser PDF text extraction (pdf.js) with page count, word count and a collapsible "View extracted text" panel
-* Skill detection from a dictionary of ~80 skills with alias spellings, expandable in a single file
+* Drag-and-drop resume PDF upload with format, size ($5\text{ MB}$) and empty/scanned-file validation
+* In-browser PDF text extraction (`pdf.js`) with page count, word count and a collapsible "View extracted text" panel
+* Skill detection from a dictionary of $\approx 80$ skills with alias spellings, expandable in a single file
 * Keyword extraction from the job description using stop-word removal + term frequency
 * Resume section detection: Contact, Summary, Skills, Education, Experience, Projects, Certifications, Languages
 * Weighted, documented match score with four component scores
@@ -20,15 +26,19 @@ There is no AI black box. Every number comes from measurable text rules, and the
 * Analysis history stored in the database, with view and delete
 * Staged loading feedback, friendly error messages, responsive layout
 
+---
+
 ## Tech Stack
 
 | Layer | Technology |
 | --- | --- |
-| UI | React 19, TanStack Router (file-based routes), Tailwind CSS v4 design tokens |
-| PDF parsing | pdf.js (`pdfjs-dist`), runs in the browser |
-| Analysis engine | Plain TypeScript modules (no external API) |
-| Data | PostgreSQL via `@supabase/supabase-js` |
-| Server runtime | TanStack Start on Vite |
+| **UI** | React 19, TanStack Router (file-based routes), Tailwind CSS v4 design tokens |
+| **PDF parsing** | `pdf.js` (`pdfjs-dist`), runs in the browser |
+| **Analysis engine** | Plain TypeScript modules (no external API) |
+| **Data** | PostgreSQL via `@supabase/supabase-js` |
+| **Server runtime** | TanStack Start on Vite |
+
+---
 
 ## Architecture
 
@@ -54,6 +64,8 @@ src/components/                    Navigation and the results dashboard
 
 ```
 
+---
+
 ## How It Works
 
 ```text
@@ -62,38 +74,40 @@ PDF -> text extraction -> skill extraction -> job-description keyword analysis
 
 ```
 
-### Scoring algorithm
+---
 
-```text
-Overall = 0.40 x Skills match
-        + 0.25 x Keyword match
-        + 0.20 x Experience / project relevance
-        + 0.15 x Section completeness
+## Scoring Algorithm
 
-```
+$$Overall = 0.40 \times \text{Skills match} + 0.25 \times \text{Keyword match} + 0.20 \times \text{Experience relevance} + 0.15 \times \text{Section completeness}$$
 
-* **Skills match** — job skills detected in the resume ÷ job skills detected in the posting.
-* **Keyword match** — the 20 most frequent non-stop-words of the posting are checked against the resume; each keyword is weighted by how often the posting repeats it.
-* **Experience relevance** — vocabulary overlap between the Experience/Projects part of the resume and the job description, scaled by 2.8 and capped at 100 (≈35% overlap already counts as excellent).
-* **Section completeness** — standard sections present ÷ total, with required sections (Contact, Skills, Education, Projects) counting double.
+* **Skills match:** Job skills detected in the resume $\div$ job skills detected in the posting.
+* **Keyword match:** The $20$ most frequent non-stop-words of the posting are checked against the resume; each keyword is weighted by how often the posting repeats it.
+* **Experience relevance:** Vocabulary overlap between the Experience / Projects part of the resume and the job description, scaled by $2.8$ and capped at $100$ ($\approx 35\%$ overlap already counts as excellent).
+* **Section completeness:** Standard sections present $\div$ total, with required sections (Contact, Skills, Education, Projects) counting double.
 
-All four components are integers between 0 and 100; nothing is randomised.
+All four components are integers between $0$ and $100$; nothing is randomised.
 
-## Data stored
+---
 
-Only the analysis summary is saved: filename, detected job title, the five scores, matched/missing skills, keywords, sections, suggestions, word count and page count. **The PDF file and the full resume text never leave your browser.** Rows are tagged with a per-browser id so History shows only your own runs.
+## Data Stored
 
-## Running locally
+Only the analysis summary is saved: filename, detected job title, the five scores, matched/missing skills, keywords, sections, suggestions, word count and page count. The PDF file and the full resume text never leave your browser. Rows are tagged with a per-browser id so History shows only your own runs.
+
+---
+
+## Running Locally
 
 ```bash
-bun install    # or: npm install
-bun run dev    # or: npm run dev
+npm install    # or: bun install
+npm run dev    # or: bun run dev
 
 ```
 
-Open http://localhost:8080.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Important files
+---
+
+## Important Files
 
 | File | Purpose |
 | --- | --- |
@@ -105,6 +119,8 @@ Open http://localhost:8080.
 | `src/routes/analyze.tsx` | Upload UI, loading stages, error handling |
 | `src/components/analysis-result-view.tsx` | The results dashboard |
 
+---
+
 ## Limitations
 
 * Scanned / image-only PDFs cannot be read (no OCR).
@@ -112,7 +128,9 @@ Open http://localhost:8080.
 * Keyword matching is word-level, so synonyms are missed.
 * The score is guidance, not a hiring decision.
 
-## Future improvements
+---
+
+## Future Improvements
 
 * Better NLP: TF-IDF weighting, bigram phrases, synonym lists
 * Optional accounts so history follows you across devices
