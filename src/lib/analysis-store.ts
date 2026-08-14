@@ -95,3 +95,7 @@ export function toAnalysisResult(row: StoredAnalysis): AnalysisResult {
     wordCount: row.word_count,
   };
 }
+export async function getAnalysis(id: string): Promise<StoredAnalysis | null> {
+  const analyses = await listAnalyses();
+  return analyses.find((a) => a.id === id) ?? null;
+}
